@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
+umask 077
 openssl req \
     -newkey rsa:2048 \
     -x509 \
@@ -9,8 +10,7 @@ openssl req \
     -out "$SCRIPT_DIR/dev.crt" \
     -reqexts SAN \
     -extensions SAN \
-    -config <(cat /System/Library/OpenSSL/openssl.cnf \
-        <(printf '
+    -config <(printf '
 [req]
 default_bits = 2048
 prompt = no
@@ -31,6 +31,6 @@ subjectAltName = @alt_names
 subjectAltName = @alt_names
 [alt_names]
 DNS.1 = skattlada.dev
-')) \
+') \
     -sha256 \
     -days 3650
