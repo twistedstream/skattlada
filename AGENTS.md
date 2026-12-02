@@ -4,10 +4,10 @@ This document provides guidance for AI agents and developers working with the **
 
 ## Project Overview
 
-**Skattlada** is a Swedish file-sharing server that prioritizes security, low friction, and minimal user effort. It enables users to securely share files using FIDO2/WebAuthn (passkeys) for authentication, eliminating the need for traditional passwords.
+**Skattlåda** is a file-sharing server that prioritizes security, low friction, and minimal user effort. It enables users to securely share files using FIDO2/WebAuthn (passkeys) for authentication, eliminating the need for traditional passwords.
 
-- **Runtime**: Node.js v22.11.0+
-- **Language**: TypeScript v5.7+
+- **Runtime**: Node.js. See [`.nvmrc`](./.nvmrc) for the development version and [`package.json`](./package.json) for supported engines.
+- **Language**: TypeScript
 - **Framework**: Express.js v5
 - **Authentication**: FIDO2/WebAuthn via `@simplewebauthn/server`
 - **License**: MIT
@@ -89,7 +89,7 @@ Implementations can be swapped via environment variables without code changes.
 
 ```bash
 # Install dependencies
-npm install
+npm ci
 
 # Run development server (HTTPS with self-signed cert)
 npm run dev
@@ -106,7 +106,7 @@ npm run format:check
 
 ## Testing
 
-The project uses [TAP](https://node-tap.org/) (Test Anything Protocol) for testing.
+The project uses [TAP](https://node-tap.org/) (Test Anything Protocol) for testing. Tap loads the test environment from `.taprc`. Run `npm test` for both suites. Use local providers and fixtures for development and tests.
 
 ```bash
 # Run all unit tests
@@ -142,7 +142,7 @@ npm run test:integration-single ./src/integration-tests/simple-registration-and-
 - Async/await for asynchronous operations
 - Dependency injection via function parameters
 - Prettier for formatting (trailing commas enabled)
-- No semicolons enforced by Prettier config
+- Use the checked-in Prettier configuration
 
 ### Error Handling
 
@@ -162,28 +162,15 @@ Key environment variables (see `CONFIG.md` for complete list):
 | `BASE_URL`           | Full URL (protocol + hostname) |
 | `DATA_PROVIDER_NAME` | `in-memory` or `google-sheets` |
 | `FILE_PROVIDER_NAME` | `local` or `google-drive`      |
-| `COOKIE_SECRET`      | Session encryption key         |
-| `CSRF_SECRET`        | CSRF token encryption key      |
+| `COOKIE_SECRET`      | Session signing key            |
+| `CSRF_SECRET`        | CSRF token signing key         |
 
-## CI/CD Pipeline
+## Pull Requests and Releases
 
-GitHub Actions workflows in `.github/workflows/`:
-
-1. **build.yml**: Runs on every push
-
-   - Installs dependencies
-   - Builds TypeScript
-   - Checks formatting (Prettier)
-   - Runs unit and integration tests
-
-2. **release.yml**: Triggered on main branch merge
-
-   - Automated version bumping
-   - Creates GitHub release
-
-3. **deploy.yml**: Triggered on new tags
-   - Builds and pushes Docker image
-   - Deploys to Portainer
+- Use feature branches and Conventional Commit titles. Keep upgrades with breaking changes in focused PRs and commit `package-lock.json` with dependency changes.
+- Before opening a PR, run `npm run build`, `npm run format:check`, and `npm test`. The Build workflow runs these checks on pushes.
+- Pushes to `main` can trigger a version bump and tag. Tags trigger the Docker Hub build and Portainer update. See the [Release](./.github/workflows/release.yml) and [Deploy](./.github/workflows/deploy.yml) for the current triggers and configuration.
+- Obtain explicit approval before merging or manually dispatching Release or Deploy.
 
 ## Common Tasks
 
@@ -213,7 +200,7 @@ GitHub Actions workflows in `.github/workflows/`:
 - FIDO2/WebAuthn for phishing-resistant authentication
 - CSRF protection via `csrf-csrf` package
 - Helmet.js for security headers
-- Cookie-based sessions with encryption
+- Signed cookie-based sessions
 - Input validation at route boundaries
 
 ## Dependencies
@@ -231,11 +218,7 @@ Key runtime dependencies:
 
 ### Schema Issues
 
-```bash
-# Reset data provider schema
-npm run schema:drop
-npm run schema:apply
-```
+Use `npm run schema:apply:dry-run` to inspect pending changes. Schema drop deletes data. Confirm the target is a disposable development spreadsheet and get approval before dropping its schema.
 
 ### TLS Certificate Issues
 
