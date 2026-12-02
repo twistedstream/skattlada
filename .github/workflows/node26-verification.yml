@@ -18,16 +18,16 @@ jobs:
           docker build --pull --tag skattlada-node26-smoke .
           test "$(docker run --rm skattlada-node26-smoke node --version)" = v26.14.0
           docker run -d --name skattlada-node26-smoke -p 127.0.0.1:18000:8000 \
-            -e LOG_LEVEL=warn -e RP_ID=localhost -e RP_NAME=Skattlada \
+            -e LOG_LEVEL=info -e RP_ID=localhost -e RP_NAME=Skattlada \
             -e BASE_URL=http://localhost:18000 \
             -e COOKIE_SECRET=local-smoke-cookie -e CSRF_SECRET=local-smoke-csrf \
             -e MAX_INVITE_LIFETIME=P2D -e DATA_PROVIDER_NAME=in-memory \
             -e FILE_PROVIDER_NAME=local -e METADATA_PROVIDER_NAME=local \
             skattlada-node26-smoke
           trap 'docker logs skattlada-node26-smoke; docker rm -f skattlada-node26-smoke' EXIT
-          status="$(curl --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 \
+          status="$(curl --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 \
             --output /tmp/skattlada-login.html --write-out '%{http_code}' \
             http://localhost:18000/login)"
           echo "GET /login returned HTTP $status"
           test "$status" = 200
-          test -s /tmp/skattlada-login.html
+          grep -q 'id="sign_in_button"' /tmp/skattlada-login.html
