@@ -22,7 +22,7 @@ jobs:
             -e BASE_URL=http://localhost:18000 \
             -e COOKIE_SECRET=local-smoke-cookie -e CSRF_SECRET=local-smoke-csrf \
             -e MAX_INVITE_LIFETIME=P2D -e DATA_PROVIDER_NAME=in-memory \
-            -e FILE_PROVIDER_NAME=local -e METADATA_PROVIDER_NAME=local \
+            -e FILE_PROVIDER_NAME=local -e METADATA_PROVIDER_NAME=passkey-authenticator-aaguids \
             skattlada-node26-smoke
           trap 'docker logs skattlada-node26-smoke; docker rm -f skattlada-node26-smoke' EXIT
           status="$(curl --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 \
