@@ -1,7 +1,7 @@
 import {
   AuthenticatorTransport,
   CredentialDeviceType,
-} from "@simplewebauthn/types";
+} from "@simplewebauthn/server";
 import { DateTime, Duration } from "luxon";
 
 export interface User {

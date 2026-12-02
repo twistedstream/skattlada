@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import querystring from "querystring";
 
-import { UserVerificationRequirement } from "@simplewebauthn/types";
+import { UserVerificationRequirement } from "@simplewebauthn/server";
 import {
   AuthenticatedSession,
   AuthenticatingSession,
@@ -92,6 +92,7 @@ export function signIn(
   // clear temp session values
   delete req.session.registration;
   delete req.session.return_to;
+  delete req.session.csrfSessionId;
 
   return returnTo;
 }
