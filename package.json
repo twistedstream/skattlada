@@ -87,5 +87,8 @@
   },
   "tap": {
     "coverage-map": "code-coverage-map.js"
+  },
+  "overrides": {
+    "tar": "8.0.5"
   }
 }
