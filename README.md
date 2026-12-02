@@ -8,13 +8,13 @@
 
 Most file sharing is done within a closed system, where file access and identity are tightly coupled. This makes it difficult for someone to share a file with someone else outside of the system, without the recipient going through the hassle of setting up their own account. You can bypass some of the friction by supporting federation with well-known identity providers such as social login, but not everyone uses these.
 
-**Skattlåda** makes this problem easier by allowing users to register and authenticate with [FIDO2](https://fidoalliance.org/fido2/). Registration takes a few seconds and authentication is even easier. FIDO2 is more secure than traditional credentials, like passwords, because its phishing-resistant. And, of course, there are no passwords to create, forget, or reset.
+**Skattlåda** makes this problem easier by allowing users to register and authenticate with [FIDO2](https://fidoalliance.org/fido2/). Registration takes a few seconds and authentication is even easier. FIDO2 is more secure than traditional credentials, like passwords, because it’s phishing-resistant. And, of course, there are no passwords to create, forget, or reset.
 
-Out of the box, share files from Google Drive. The server is extensible so its possible to share with other systems.
+Skattlåda shares files from Google Drive. Its file provider interface also supports other storage systems and includes a local provider with sample files.
 
 ## Setup
 
-**Skattlåda** [runs in Docker](https://hub.docker.com/r/twistedstream/skattlada), so that's easy.
+The [Skattlåda Docker image](https://hub.docker.com/r/twistedstream/skattlada) serves HTTP on port 8000. Use a reverse proxy or other external TLS termination for HTTPS.
 
 ### Environment
 
@@ -49,16 +49,22 @@ nvm install
 nvm use
 ```
 
+Install the dependencies from the lockfile:
+
+```shell
+npm ci
+```
+
 ### Self-signed TLS certificate
 
-When running in local development mode, the server uses HTTPS with a self-signed certificate for TLS communication. Generate and install the certificate using these commands:
+When running in local development mode, the server uses HTTPS with a self-signed certificate for TLS communication. On macOS, generate and install the certificate using these commands:
 
 ```bash
 sudo ./cert/create-dev-cert.sh
 sudo ./cert/install-dev-cert.sh
 ```
 
-This creates a `dev.crt` (certificate) and `dev.key` (private key) file in the `./cert` directory. It also installs the certificate so its trusted by your local machine.
+This creates `cert/dev.crt` and `cert/dev.key` and adds the certificate to the macOS trust store. On other platforms, create a certificate for `skattlada.dev` at those paths and trust it using your platform’s tools.
 
 ### DNS
 
@@ -68,19 +74,30 @@ Add the following line to the `/etc/hosts` file:
 127.0.0.1  skattlada.dev
 ```
 
-### Dependencies
-
-Install dependencies
-
-```shell
-npm install
-```
-
 ### Run
+
+For a local instance with sample files and in-memory data, create a `.env` file:
+
+```dotenv
+NODE_ENV=development
+PORT=8443
+LOG_LEVEL=debug
+RP_ID=skattlada.dev
+RP_NAME=Skattlåda Development
+BASE_URL=https://skattlada.dev:8443
+COOKIE_SECRET=replace-with-a-local-cookie-secret
+CSRF_SECRET=replace-with-a-different-local-csrf-secret
+MAX_INVITE_LIFETIME=P2D
+DATA_PROVIDER_NAME=in-memory
+FILE_PROVIDER_NAME=local
+METADATA_PROVIDER_NAME=local
+```
 
 ```shell
 npm run dev
 ```
+
+Open the root invite URL from the server log to enroll your first passkey. The in-memory provider resets when the server restarts.
 
 ### Resetting data provider schema
 
@@ -99,6 +116,18 @@ You can also run this command in dry-run mode to see the changes that would be a
 ```shell
 npm run schema:drop:dry-run
 ```
+
+### Checks and tests
+
+Run the same checks as the Build workflow:
+
+```shell
+npm run build
+npm run format:check
+npm test
+```
+
+Tap reads the test environment from [`.taprc`](./.taprc). The tests use local fixtures and mocks and require no Google credentials.
 
 ### Unit tests
 
@@ -128,11 +157,18 @@ Run a specific test file:
 npm run test:integration-single ./src/integration-tests/simple-registration-and-signin.ts
 ```
 
-## Deployments
+## Release and deployment
 
-Examples of **Skattlåda** in the wild:
+Skattlåda is deployed at <https://share.twistedstream.com>.
 
-- <https://share.twistedstream.com>
+1. [Build](./.github/workflows/build.yml) runs on every push. It installs the lockfile, compiles TypeScript, checks formatting, and runs both test suites.
+2. [Release](./.github/workflows/release.yml) runs on pushes to `main` unless the head commit starts with `chore: `. It uses the commit wording to bump the package version, pushes a `v<version>` tag using `CI_GITHUB_TOKEN`, and creates a GitHub release. Build and Release are independent workflows.
+3. [Deploy](./.github/workflows/deploy.yml) runs on tag pushes and can also be dispatched manually. It builds and publishes `twistedstream/skattlada:<package version>` to Docker Hub, then updates the standalone Portainer stack from [`docker-compose.yml`](./docker-compose.yml). A manual run builds and redeploys the version in `package.json` on the selected ref.
+4. Portainer runs the versioned image as `skattlada-prod` and maps `HOST_PORT` to container port 8000. The public HTTPS endpoint depends on DNS and TLS termination outside this repository.
+
+Deploy reads the Docker Hub credentials, Portainer API key, and application secrets from GitHub Actions secrets. It reads the Portainer endpoint, stack name, and application configuration from Actions variables. With the Google providers, the service account needs access to the Google Sheets database and the Drive files it serves. See [CONFIG.md](./CONFIG.md) for settings.
+
+After a release, check the Deploy workflow, confirm the expected image tag in Portainer, and compare it with the version in the public site’s footer.
 
 ## Contribution ideas
 
