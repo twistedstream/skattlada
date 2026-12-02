@@ -60,8 +60,8 @@ npm ci
 When running in local development mode, the server uses HTTPS with a self-signed certificate for TLS communication. On macOS, generate and install the certificate using these commands:
 
 ```bash
-sudo ./cert/create-dev-cert.sh
-sudo ./cert/install-dev-cert.sh
+PATH=/usr/bin:/bin ./cert/create-dev-cert.sh
+./cert/install-dev-cert.sh
 ```
 
 This creates `cert/dev.crt` and `cert/dev.key` and adds the certificate to the macOS trust store. On other platforms, create a certificate for `skattlada.dev` at those paths and trust it using your platform’s tools.
