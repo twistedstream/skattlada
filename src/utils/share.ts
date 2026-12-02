@@ -61,7 +61,7 @@ export function getFileTypeStyle(fileType: FileType) {
 export async function ensureShare(req: AuthenticatedRequest): Promise<Share> {
   // validate request
   const { share_id } = req.params;
-  if (!share_id) {
+  if (typeof share_id !== "string" || !share_id) {
     throw BadRequestError("Missing: share ID");
   }
   // find share

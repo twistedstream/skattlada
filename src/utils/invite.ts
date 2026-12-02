@@ -14,7 +14,7 @@ import { now } from "./time";
 export async function ensureInvite(req: AuthenticatedRequest): Promise<Invite> {
   // validate request
   const { invite_id } = req.params;
-  if (!invite_id) {
+  if (typeof invite_id !== "string" || !invite_id) {
     throw BadRequestError("Missing: invite ID");
   }
 

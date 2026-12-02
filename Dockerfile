@@ -1,13 +1,10 @@
-ARG NPM_VERSION="9.6.7"
-
 FROM node:22-alpine AS build_stage
 
 WORKDIR /app
 
 COPY ./package.json /app/
 COPY ./package-lock.json /app/
-RUN npm i -g npm@${NPM_VERSION}
-# INFO: https://docs.npmjs.com/cli/v6/commands/npm-ci
+COPY ./.npmrc /app/
 RUN npm ci
 
 COPY ./ /app/
@@ -18,6 +15,7 @@ FROM node:22-alpine AS final_stage
 WORKDIR /app
 COPY --from=build_stage /app/package.json /app/
 COPY --from=build_stage /app/package-lock.json /app/
+COPY --from=build_stage /app/.npmrc /app/
 COPY --from=build_stage /app/dist/ /app/
 COPY --from=build_stage /app/public/ /app/public/
 COPY --from=build_stage /app/views/ /app/views/

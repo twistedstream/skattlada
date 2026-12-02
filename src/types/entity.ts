@@ -34,12 +34,7 @@ export interface SimpleMetadataStatement {
 }
 
 export type FileType =
-  | "document"
-  | "spreadsheet"
-  | "presentation"
-  | "pdf"
-  | "image"
-  | "video";
+  "document" | "spreadsheet" | "presentation" | "pdf" | "image" | "video";
 
 export interface MediaType {
   name: string;
