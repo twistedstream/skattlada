@@ -1,7 +1,7 @@
 import sinon from "sinon";
 import { t } from "tap";
 
-// NOTE: Env vars are being sourced from test.env
+// NOTE: Tap sets the test environment from .taprc
 
 t.test("utils/logger", async (t) => {
   t.test("logger", async (t) => {

@@ -3,7 +3,7 @@ import { isoBase64URL } from "@simplewebauthn/server/helpers";
 import fs from "fs/promises";
 import { StatusCodes } from "http-status-codes";
 import { parse as parseHtml } from "node-html-parser";
-import { parse as parseSetCookie } from "set-cookie-parser";
+import { parseSetCookie } from "set-cookie-parser";
 import sinon from "sinon";
 import request, { Response as SupertestResponse } from "supertest";
 import { Test } from "tap";
