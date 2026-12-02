@@ -224,8 +224,8 @@ Use `npm run schema:apply:dry-run` to inspect pending changes. Schema drop delet
 
 ```bash
 # Regenerate development certificates
-sudo ./cert/create-dev-cert.sh
-sudo ./cert/install-dev-cert.sh
+PATH=/usr/bin:/bin ./cert/create-dev-cert.sh
+./cert/install-dev-cert.sh
 ```
 
 ### DNS Issues
