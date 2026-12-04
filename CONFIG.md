@@ -49,11 +49,11 @@ For local development, set to `https://skattlada.dev`, appending `:PORT` if some
 
 ### `COOKIE_SECRET`
 
-An arbitrary key used to encrypt and decrypt HTTP session cookies.
+A secret used to sign HTTP session cookies.
 
 ### `CSRF_SECRET`
 
-An arbitrary key used to encrypt and decrypt CSRF tokens.
+A secret used to authenticate CSRF tokens.
 
 ## Sharing settings
 
@@ -96,8 +96,7 @@ For local development, it's recommended to use `local` unless you want to test a
 
 The [`IMetadataProvider`](./src/types/data.ts) implementation to use with the server. Possible values:
 
-- `passkey-authenticator-aaguids`: [`PasskeyProviderAaguidsMetadataProvider`](./src/data/metadata-providers/google-drive.ts): Sources FIDO metadata with data found in the [passkeydeveloper/passkey-authenticator-aaguids](https://github.com/passkeydeveloper/passkey-authenticator-aaguids) Github project, specifically from this file:  
-  <https://raw.githubusercontent.com/passkeydeveloper/passkey-authenticator-aaguids/main/combined_aaguid.json>
+- `passkey-authenticator-aaguids`: [`PasskeyProviderAaguidsMetadataProvider`](./src/data/metadata-providers/passkey-authenticator-aaguids.ts) reads FIDO metadata from the [combined AAGUID list](https://raw.githubusercontent.com/passkeydeveloper/passkey-authenticator-aaguids/main/combined_aaguid.json).
 - `local`: [`LocalMetadataProvider`](./src/data/metadata-providers/local.ts): Sources FIDO metadata with data found in the local [`test-metadata.json`](./src/data/metadata-providers/test-metadata.json) file
 
   > The `local` metadata provider exposes a commonly used _subset_ of the data provided by the `passkey-authenticator-aaguids` metadata provider
