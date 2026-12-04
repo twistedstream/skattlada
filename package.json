@@ -1,6 +1,6 @@
 {
   "name": "skattlada",
-  "version": "0.12.20",
+  "version": "0.12.21",
   "private": true,
   "description": "Skattlåda File Sharing Server",
   "engines": {
