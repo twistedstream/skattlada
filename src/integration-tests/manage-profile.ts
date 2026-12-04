@@ -1,3 +1,4 @@
+import { parse as parseHtml } from "node-html-parser";
 import sinon from "sinon";
 import { t } from "tap";
 
@@ -9,6 +10,7 @@ import {
   assertUserAndAssociatedCredentials,
   createIntegrationTestState,
   doSignIn,
+  doSignOut,
   navigatePage,
   postForm,
 } from "../utils/testing/integration";
@@ -25,11 +27,13 @@ t.test("Manage profile", async (t) => {
   await fileProvider.initialize();
   const user1 = testUser1();
   const cred1 = testCredential1();
+  const updatedDisplayName = "Bob User 2";
 
   // start with an already registered user
   const state = await createIntegrationTestState(t, fileProvider, {
     users: [user1],
-    credentials: [{ ...cred1, user: user1 }],
+    // Registration stores a separate copy of the user with the credential.
+    credentials: [{ ...cred1, user: { ...user1 } }],
     invites: [],
     shares: [],
   });
@@ -53,7 +57,7 @@ t.test("Manage profile", async (t) => {
     const response = await postForm(state, "/profile", {
       csrf_token: state.csrfToken,
       action: "update_profile",
-      display_name: "Bob User 2",
+      display_name: updatedDisplayName,
     });
 
     assertRedirectResponse(t, response, "/");
@@ -62,9 +66,21 @@ t.test("Manage profile", async (t) => {
     assertUserAndAssociatedCredentials(
       t,
       state,
-      testUser1().username,
-      "Bob User 2",
+      user1.username,
+      updatedDisplayName,
       [],
     );
+  });
+
+  t.test("Keep the updated display name after signing in again", async (t) => {
+    await doSignOut(t, state);
+    await doSignIn(t, state, user1.username, cred1);
+
+    const response = await navigatePage(state, "/profile");
+    assertHtmlResponse(t, response);
+    const displayName = parseHtml(response.text)
+      .querySelector('input[name="display_name"]')
+      ?.getAttribute("value");
+    t.equal(displayName, updatedDisplayName);
   });
 });
