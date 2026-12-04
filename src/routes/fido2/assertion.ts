@@ -169,7 +169,7 @@ router.post("/result", json(), async (req: Request, res: Response) => {
   logger.debug(verification, "/assertion/result: verification");
 
   // complete authentication
-  const return_to = signIn(req, activeCredential);
+  const return_to = signIn(req, { ...activeCredential, user: existingUser });
 
   // build response
   const resultResponse = {

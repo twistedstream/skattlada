@@ -662,13 +662,14 @@ t.test("routes/fido2/assertion", async (t) => {
       },
     );
 
-    t.test("performs sign in", async (t) => {
+    t.test("signs in with the current user record", async (t) => {
       const user1 = testUser1();
       const cred1 = testCredential1();
       getAuthenticationStub.returns({});
       const activeCredential = { ...cred1, user: user1 };
       fetchCredentialByIdStub.resolves(activeCredential);
-      fetchUserByIdStub.resolves(user1);
+      const currentUser = { ...user1, displayName: "Updated User" };
+      fetchUserByIdStub.resolves(currentUser);
 
       const { app } = createAssertionTestExpressApp(t);
       await performResultPostRequest(app).send({
@@ -680,7 +681,7 @@ t.test("routes/fido2/assertion", async (t) => {
         url: "/result",
         method: "POST",
       });
-      t.equal(signInStub.firstCall.args[1], activeCredential);
+      t.same(signInStub.firstCall.args[1], { ...cred1, user: currentUser });
     });
 
     t.test(
