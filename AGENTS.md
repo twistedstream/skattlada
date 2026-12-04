@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This document provides guidance for AI agents and developers working with the **Skattlada** codebase.
+This document provides guidance for AI agents and developers working with the **Skattlåda** codebase.
 
 ## Project Overview
 
@@ -12,59 +12,13 @@ This document provides guidance for AI agents and developers working with the **
 - **Authentication**: FIDO2/WebAuthn via `@simplewebauthn/server`
 - **License**: MIT
 
-## Project Structure
+## Project Map
 
-```
-src/
-├── app.ts                 # Express app configuration
-├── server.ts              # HTTP/HTTPS server initialization
-├── website.ts             # Session/auth middleware setup
-├── error-handler.ts       # Global error handling
-├── routes/                # API & page route handlers
-│   ├── index.ts           # Main router (/register, /login, /logout)
-│   ├── shares.ts          # File share routes
-│   ├── invites.ts         # User invitation routes
-│   ├── fido2/             # FIDO2 authentication endpoints
-│   └── profile/           # User profile management
-├── services/              # Business logic layer
-│   ├── index.ts           # Service initialization
-│   ├── invite.ts          # Invite creation/management
-│   ├── share.ts           # Share creation/access logic
-│   └── user/              # User-related operations
-├── data/                  # Data access layer
-│   ├── data-providers/    # Data persistence implementations
-│   │   ├── in-memory.ts   # Non-persistent (testing)
-│   │   └── google-sheets/ # Google Sheets as database
-│   ├── file-providers/    # File source implementations
-│   │   ├── local.ts       # Local test files
-│   │   └── google-drive.ts
-│   └── metadata-providers/ # FIDO authenticator metadata
-├── types/                 # TypeScript interfaces & types
-│   ├── entity.ts          # Domain models (User, Invite, Share, FileInfo)
-│   ├── data.ts            # Provider interfaces
-│   ├── auth.ts            # Authentication state types
-│   └── express.ts         # Express request/response extensions
-├── utils/                 # Utility functions
-│   ├── auth/              # Auth helpers & middleware
-│   ├── config.ts          # Environment configuration
-│   ├── error.ts           # Custom error classes
-│   └── logger.ts          # Pino logger setup
-└── integration-tests/     # End-to-end tests
-
-views/                     # Handlebars templates
-public/                    # Static assets (CSS, JS, images)
-```
-
-## Key Files
-
-| File                      | Purpose                                                                     |
-| ------------------------- | --------------------------------------------------------------------------- |
-| `src/utils/config.ts`     | Environment configuration loading                                           |
-| `src/types/entity.ts`     | Core domain models                                                          |
-| `src/types/data.ts`       | Provider interfaces (`IDataProvider`, `IFileProvider`, `IMetadataProvider`) |
-| `src/utils/auth/index.ts` | Session management, `requiresAuth()`, `requiresAdmin()` middleware          |
-| `src/data/index.ts`       | Provider factory/initialization                                             |
-| `CONFIG.md`               | Comprehensive environment variable documentation                            |
+- [`src/server.ts`](./src/server.ts) starts the HTTP or HTTPS server, [`src/app.ts`](./src/app.ts) configures Express, and [`src/website.ts`](./src/website.ts) wires up sessions, authentication, and routing.
+- [`src/routes/`](./src/routes/) contains HTTP handlers, including WebAuthn and profile routes. [`src/services/`](./src/services/) contains business logic.
+- [`src/data/`](./src/data/) contains storage providers. See [`src/types/data.ts`](./src/types/data.ts) for provider interfaces and [`src/types/entity.ts`](./src/types/entity.ts) for domain models.
+- [`src/utils/auth/index.ts`](./src/utils/auth/index.ts) contains session and authorization helpers. [`src/utils/config.ts`](./src/utils/config.ts) loads application configuration.
+- [`views/`](./views/) contains Handlebars templates and [`public/`](./public/) contains static assets.
 
 ## Architecture Patterns
 
@@ -148,22 +102,10 @@ npm run test:integration-single ./src/integration-tests/simple-registration-and-
 
 - Custom error classes in `src/utils/error.ts` with HTTP status codes
 - Global error handler middleware in `src/error-handler.ts`
-- Correlation IDs for request tracing
 
 ## Environment Configuration
 
-Key environment variables (see `CONFIG.md` for complete list):
-
-| Variable             | Description                    |
-| -------------------- | ------------------------------ |
-| `NODE_ENV`           | development or production      |
-| `PORT`               | HTTP listening port            |
-| `RP_ID`              | FIDO relying party hostname    |
-| `BASE_URL`           | Full URL (protocol + hostname) |
-| `DATA_PROVIDER_NAME` | `in-memory` or `google-sheets` |
-| `FILE_PROVIDER_NAME` | `local` or `google-drive`      |
-| `COOKIE_SECRET`      | Session signing key            |
-| `CSRF_SECRET`        | CSRF token signing key         |
+Use the [README's local setup](./README.md#local-development) for sample configuration and [CONFIG.md](./CONFIG.md) for the full environment reference.
 
 ## Pull Requests and Releases
 
@@ -220,18 +162,6 @@ Key runtime dependencies:
 
 Use `npm run schema:apply:dry-run` to inspect pending changes. Schema drop deletes data. Confirm the target is a disposable development spreadsheet and get approval before dropping its schema.
 
-### TLS Certificate Issues
+### Local HTTPS Issues
 
-```bash
-# Regenerate development certificates
-PATH=/usr/bin:/bin ./cert/create-dev-cert.sh
-./cert/install-dev-cert.sh
-```
-
-### DNS Issues
-
-Ensure `/etc/hosts` contains:
-
-```
-127.0.0.1  skattlada.dev
-```
+Follow the [README's certificate setup](./README.md#self-signed-tls-certificate) and [DNS setup](./README.md#dns) for `skattlada.dev`.
