@@ -1,27 +1,34 @@
 import {
-  CsrfTokenCreator,
   DoubleCsrfConfigOptions,
+  DoubleCsrfProtection,
   doubleCsrf,
-  doubleCsrfProtection,
 } from "csrf-csrf";
-import { Request } from "express";
+import { Request, Response } from "express";
+import { randomUUID } from "node:crypto";
 
 import { csrfSecret } from "./config";
 
 const doubleCsrfOptions: DoubleCsrfConfigOptions = {
   getSecret: () => csrfSecret,
-  getTokenFromRequest: (req: Request) => req.body.csrf_token,
+  getSessionIdentifier: (req) => req.session?.csrfSessionId ?? "",
+  getCsrfTokenFromRequest: (req) => req.body?.csrf_token,
   cookieOptions: {
     maxAge: 24 * 60 * 60 * 1000, // 24 hours
   },
 };
 
-const {
-  generateToken, // Use this in your routes to provide a CSRF hash + token cookie and token.
-  doubleCsrfProtection, // This is the default CSRF protection middleware.
-} = doubleCsrf(doubleCsrfOptions);
+const { generateCsrfToken: createToken, doubleCsrfProtection } =
+  doubleCsrf(doubleCsrfOptions);
 
-export const generateCsrfToken: CsrfTokenCreator = generateToken;
+export function generateCsrfToken(
+  req: Request,
+  res: Response,
+  overwrite = false,
+): string {
+  req.session ??= {};
+  req.session.csrfSessionId ??= randomUUID();
+  return createToken(req, res, { overwrite });
+}
 
-export const validateCsrfToken: () => doubleCsrfProtection = () =>
+export const validateCsrfToken: () => DoubleCsrfProtection = () =>
   doubleCsrfProtection;

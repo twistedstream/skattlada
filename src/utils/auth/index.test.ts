@@ -132,15 +132,22 @@ t.test("utils/auth", async (t) => {
     });
 
     t.test("clears temp session values", async (t) => {
-      const req: any = { registration: {}, return_to: "/foo" };
+      const req: any = {
+        session: {
+          registration: {},
+          return_to: "/foo",
+          csrfSessionId: "pre-authentication-session",
+        },
+      };
       const credential = {};
 
       const { signIn } = importModule(t);
-      signIn(req, testUser1(), credential);
+      signIn(req, credential);
 
       t.ok(req.session);
       t.notOk(req.session.registration);
       t.notOk(req.session.return_to);
+      t.notOk(req.session.csrfSessionId);
     });
   });
 

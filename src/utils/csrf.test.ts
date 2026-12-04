@@ -3,10 +3,10 @@ import { t, Test } from "tap";
 
 // test objects
 
-const generateToken = () => {};
+const generateCsrfTokenFake = sinon.fake.returns("CSRF_TOKEN");
 const doubleCsrfProtection = () => {};
 const doubleCsrfFake = sinon.fake.returns({
-  generateToken,
+  generateCsrfToken: generateCsrfTokenFake,
   doubleCsrfProtection,
 });
 const csrfSecret = "Bananas?";
@@ -34,11 +34,23 @@ t.test("utils/csrf", async (t) => {
     importModule(t);
 
     t.ok(doubleCsrfFake.called);
-    const { getSecret, getTokenFromRequest, cookieOptions } =
-      doubleCsrfFake.firstCall.firstArg;
+    const {
+      getSecret,
+      getSessionIdentifier,
+      getCsrfTokenFromRequest,
+      cookieOptions,
+    } = doubleCsrfFake.firstCall.firstArg;
     t.equal(getSecret(), csrfSecret, "expected csrf secret");
-    const token = getTokenFromRequest({ body: { csrf_token: "CSRF_TOKEN" } });
+    t.equal(
+      getSessionIdentifier({ session: { csrfSessionId: "session-id" } }),
+      "session-id",
+    );
+    t.equal(getSessionIdentifier({}), "");
+    const token = getCsrfTokenFromRequest({
+      body: { csrf_token: "CSRF_TOKEN" },
+    });
     t.equal(token, "CSRF_TOKEN", "expected token fetching function");
+    t.equal(getCsrfTokenFromRequest({}), undefined);
     t.same(cookieOptions, { maxAge: 86400000 }, "expected cookie options");
   });
 
@@ -46,9 +58,20 @@ t.test("utils/csrf", async (t) => {
     const { generateCsrfToken } = importModule(t);
 
     t.test(
-      "is a function that is the generateToken utility function",
+      "binds each token to a stable identifier for the session",
       async (t) => {
-        t.equal(generateCsrfToken, generateToken);
+        const req: { session?: { csrfSessionId?: string } } = {};
+        const res = {};
+        t.equal(generateCsrfToken(req, res, true), "CSRF_TOKEN");
+        const sessionId = req.session?.csrfSessionId;
+        t.ok(sessionId);
+        t.same(generateCsrfTokenFake.lastCall.args, [
+          req,
+          res,
+          { overwrite: true },
+        ]);
+        generateCsrfToken(req, res);
+        t.equal(req.session?.csrfSessionId, sessionId);
       },
     );
   });

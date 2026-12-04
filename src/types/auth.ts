@@ -1,4 +1,4 @@
-import { UserVerificationRequirement } from "@simplewebauthn/types";
+import { UserVerificationRequirement } from "@simplewebauthn/server";
 import { RegisterableSource, RegisteredAuthenticator, User } from "./entity";
 
 export interface RegisterableSession {

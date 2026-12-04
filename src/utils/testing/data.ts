@@ -2,7 +2,7 @@ import { isoBase64URL } from "@simplewebauthn/server/helpers";
 import {
   AuthenticatorTransport,
   CredentialDeviceType,
-} from "@simplewebauthn/types";
+} from "@simplewebauthn/server";
 import crypto from "crypto";
 import { DateTime } from "luxon";
 import {

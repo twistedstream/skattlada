@@ -86,6 +86,13 @@ t.test("Register and manage multiple authenticators", async (t) => {
     await doSignIn(t, state, user1.username, cred2);
   });
 
+  t.test("Reload profile after signing in again", async (t) => {
+    const previousCsrfToken = state.csrfToken;
+    const response = await navigatePage(state, "/profile");
+    assertHtmlResponse(t, response);
+    t.not(state.csrfToken, previousCsrfToken, "expected a fresh CSRF token");
+  });
+
   t.test("Delete original passkey", async (t) => {
     const response = await postForm(state, "/profile", {
       csrf_token: state.csrfToken,
